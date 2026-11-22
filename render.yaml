@@ -1,0 +1,45 @@
+# Render Blueprint. Render-де «New → Blueprint» таңдап, GitHub репозиторийін қоссаңыз, сайт осы баптаулармен ашылады.
+# «sync: false» деген жолдардың мәнін Render өзі сұрайды — құпиясөз бен кілттерді сол жерге жазасыз (GitHub-қа емес).
+services:
+  - type: web
+    name: ustazmind
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: node launcher.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: APP_SECRET
+        generateValue: true
+      # Дерекқор: TiDB Cloud Starter (MySQL-мен үйлесімді, шифрланған қосылу)
+      - key: DB_SSL
+        value: "1"
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: ustazmind
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Email-код: Brevo API (тегін хостингтер SMTP порттарын жабады)
+      - key: MAIL_FROM
+        value: UstazMind <ustazmind@gmail.com>
+      - key: BREVO_API_KEY
+        sync: false
+      # AI көмекші
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false

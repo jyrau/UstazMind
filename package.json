@@ -1,0 +1,17 @@
+{
+  "name": "ustazmind",
+  "version": "1.27.0",
+  "private": true,
+  "description": "UstazMind: мұғалімдердің аттестацияға дайындығы — тесттер, Gemini AI көмекші, MySQL аккаунттары",
+  "scripts": {
+    "start": "node launcher.js",
+    "test": "node --test",
+    "questions": "node tools/build-questions.js",
+    "test:db": "node -e \"process.env.TEST_MYSQL='1';require('child_process').execFileSync(process.execPath,['--test','test/accounts.test.js'],{stdio:'inherit'})\""
+  },
+  "dependencies": {
+    "mysql2": "^3.24.0",
+    "nodemailer": "^10.3.1"
+  },
+  "engines": {"node": ">=20"}
+}

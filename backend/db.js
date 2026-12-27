@@ -6,7 +6,8 @@ const path = require('node:path');
 function dbConfig(env = process.env) {
   const database = String(env.DB_NAME || '').trim();
   if (!database) return null;
-  if (!/^[A-Za-z0-9_]{1,64}$/.test(database)) throw new Error('DB_NAME тек латын әріп, сан және _ таңбасынан тұруы керек.');
+  // «-» alwaysdata аккаунт атында кездеседі (мысалы, ustaz-mind_ustazmind).
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(database)) throw new Error('DB_NAME тек латын әріп, сан, _ және - таңбасынан тұруы керек.');
   const port = Number(env.DB_PORT || 3306);
   return {
     host: String(env.DB_HOST || '127.0.0.1').trim(),
@@ -90,7 +91,7 @@ function createDb(cfg) {
 function dbErrorHint(err) {
   const code = err && err.code;
   if (code === 'NO_DRIVER') return err.message;
-  if (code === 'ECONNREFUSED' || code === 'ETIMEDOUT' || code === 'ENOTFOUND') return 'MySQL сервері қосылмаған. Laragon терезесінде «Start All» батырмасын басыңыз.';
+  if (code === 'ECONNREFUSED' || code === 'ETIMEDOUT' || code === 'ENOTFOUND') return 'MySQL серверіне қосылу мүмкін болмады. Компьютерде: Laragon терезесінде «Start All» басыңыз. Хостингте: .env ішіндегі DB_HOST мәнін тексеріңіз.';
   if (code === 'ER_ACCESS_DENIED_ERROR') return 'MySQL логині не құпиясөзі қате. .env ішіндегі DB_USER және DB_PASSWORD мәнін тексеріңіз.';
   if (code === 'ER_BAD_DB_ERROR') return 'Дерекқор табылмады. .env ішіндегі DB_NAME мәнін тексеріңіз.';
   return `Дерекқор қатесі: ${code || (err && err.message) || 'белгісіз'}`;

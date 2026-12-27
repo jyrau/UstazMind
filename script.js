@@ -5,6 +5,13 @@ const SCHOOL_KEYS=Object.keys(SUBJ);
 // ПББ-ның басқа топтарына арналған блоктар. Сұрақтары questions-extra.js ішінде (дереккөзі: questions-src/*.txt).
 const BLOCK_SUBJ={ppn:[ico('ped'),'Педагогика және психология негіздері'],preschool:[ico('prim'),'Мектепке дейінгі педагогика және психология'],surdo:[ico('ped'),'Сурдопедагогика'],tiflo:[ico('ped'),'Тифлопедагогика'],logop:[ico('ped'),'Логопедия'],olig:[ico('ped'),'Олигофренопедагогика'],zan:[ico('law'),'Білім беру заңнамасы (басшыларға)'],metod:[ico('law'),'Оқыту әдістемесі және заңнама (әдіскерлерге)']};
 Object.assign(SUBJ,BLOCK_SUBJ);
+// Басты бет пен «Тест» бетінің жалпы тізімі: 20 мектеп пәні + блоктар (ТжКБ мамандықтарынсыз).
+const MAIN_KEYS=Object.keys(SUBJ);
+// ТжКБ-ның 230 мамандығы (tvet.js). Кілті 'tv'+код, мәні [белгіше, атауы, коды]. Сұрағы жоқ мамандық «жақында» болып тұрады.
+const TVET=window.USTAZMIND_TVET||{fields:[],list:[]};
+IC.tool='<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>';
+const TVET_KEYS=TVET.list.map(([c,n])=>{const k='tv'+c;SUBJ[k]=[ico('tool'),n,c];return k});
+const tvetOf=f=>TVET_KEYS.filter(k=>k.startsWith('tv'+f));
 // Сұрақтар: questions.js (0–1999, 20 пән) + questions-extra.js (әр блоктың өз нөмір аралығы, мысалы 3000–3999).
 // Сұрақтың нөмірі «Қателерді қайталау» үшін дерекқорда сақталады, сондықтан нөмірлер өзгермеуі керек.
 const Q=window.USTAZMIND_QUESTIONS;
@@ -25,11 +32,11 @@ let T=null,RES=null,CH=[],ATT=[],ATTERR='',ABORT=null,REVEAL=null,pend=null,time
 var lang=st.g('att_lang','kk');
 // Бастапқы Word сұрақтары түпнұсқа тілінде көрсетіледі.
 const QT=q=>[q[1],q[2]];
-const D={"Жеке кабинет":"Личный кабинет","Профильді өңдеу":"Редактировать профиль","Сақтау":"Сохранить","Тарихты тазалау":"Очистить историю","Аккаунтты жою":"Удалить аккаунт","Басқа пәндер":"Другие предметы","Қазақ тілі мен әдебиеті":"Казахский язык и литература","Орыс тілі мен әдебиеті":"Русский язык и литература","Информатика":"Информатика","Физика":"Физика","Химия":"Химия","Биология":"Биология","География":"География","Дүниежүзі тарихы":"Всемирная история","Бастауыш сынып":"Начальные классы","Дене шынықтыру":"Физическая культура","Музыка, көркем еңбек":"Музыка, художественный труд","жақында":"скоро","Басты":"Главная","Көмекші":"Помощник","Кіру":"Войти","Шығу":"Выйти","Тіркелу":"Регистрация","Көмекшіге сұрақ қою":"Задать вопрос помощнику","пән":"предметов","көмекші":"помощник","AI көмекші":"AI-помощник","Пәндер":"Предметы","Математика":"Математика","Қазақ тілі":"Казахский язык","Қазақстан тарихы":"История Казахстана","Құқық негіздері":"Основы права","Ағылшын тілі":"Английский язык","Сұрағыңды жаз...":"Напиши вопрос...","Жіберу":"Отправить","Артқа":"Назад","Келесі":"Далее","Аяқтау":"Завершить","Тамаша нәтиже!":"Отличный результат!","Жақсы, жалғастыр":"Хорошо, продолжай","Қайталап көрейік":"Давай повторим","Жаңа тест":"Новый тест","Қателерді талдау":"Разбор ошибок","Дұрыс":"Верно","Қате":"Неверно","AI түсіндірсін":"Объясни с AI","Соңғы тесттер":"Последние тесты","Аккаунт аш — прогресің сақталады":"Создай аккаунт — прогресс сохранится","Қайта оралғаныңа қуаныштымыз":"Рады видеть тебя снова","Тест нәтижелерің, пәндер бойынша пайыздарың және аттестация санатың бір жерде тұрады.":"Результаты тестов, проценты по предметам и твоя категория аттестации — в одном месте.","Аты-жөні":"ФИО","Құпиясөз":"Пароль","Құпиясөзді қайталаңыз":"Повторите пароль","Аттестация санаты":"Категория аттестации","Мысалы, Айгүл Сәрсенова":"Например, Айгуль Сарсенова","Аты-жөніңізді енгізіңіз":"Введите ФИО","Құпиясөздер сәйкес емес":"Пароли не совпадают","Қазақ әдебиеті":"Казахская литература","Орыс тілі":"Русский язык","Орыс әдебиеті":"Русская литература","Музыка":"Музыка","Көркем еңбек":"Художественный труд","Өзін-өзі тану":"Самопознание","Тест сұрақтарының саны":"Количество вопросов в тесте","Сұрақтар құжаттардағы түпнұсқа тілде берілген.":"Вопросы приведены на языке оригинальных документов."};
-Object.assign(D,{"Тест тапсыру":"Пройти тест","санат":"категорий","сұрақ":"вопросов","Жауап парағы":"Бланк ответов","Пән":"Предмет","Бір сұраққа жауап беріп көр":"Попробуй ответить на один вопрос","Басқа сұрақ":"Другой вопрос","Толық тест тапсыру":"Пройти полный тест","Дұрыс! Жарайсың.":"Верно! Молодец.","Тест тапсыр":"Пройди тест","Тіркеу парағы":"Регистрационный лист","Кіру парағы":"Лист входа","Уақыт":"Время","Педагогика":"Педагогика"});
-Object.assign(D,{"Тестіленетін педагогтердің түрлері":"Виды тестируемых педагогов","Өзіңе сәйкесін таңда":"Выберите свою группу","Таңдалған топ:":"Выбранная группа:","Мектепке дейінгі білім беру":"Дошкольное образование","Бастауыш және орта білім":"Начальное и среднее образование","Қосымша білім":"Дополнительное образование","ТжКББ":"ТиПО","Арнайы білім":"Специальное образование","Басшылар":"Руководители","Жұмысқа орналастыру және қайта бастау":"Трудоустройство и возобновление","Әдіскерлер":"Методисты","Мектепке дейінгі ұйымдардың және жалпы білім беретін мектептердің, лицейлер мен гимназиялардың мектепалды сыныптарының педагогтері үшін":"Для педагогов дошкольных организаций и предшкольных классов общеобразовательных школ, лицеев и гимназий","Бастауыш, негізгі орта және жалпы орта білім беру ұйымдарының педагогтері үшін":"Для педагогов организаций начального, основного среднего и общего среднего образования","Қосымша білім беру ұйымдарының педагогтері үшін":"Для педагогов организаций дополнительного образования","Техникалық және кәсіптік, орта білімнен кейінгі білім беру ұйымдарының педагогтері үшін":"Для педагогов организаций технического и профессионального, послесреднего образования","Арнаулы білім беру ұйымдарының педагогтері мен білім беру ұйымдарының арнаулы педагогтері үшін":"Для педагогов специальных организаций образования и специальных педагогов организаций образования","Білім беру ұйымдарының басшылары үшін":"Для руководителей организаций образования","Өтілі жоқ және педагогикалық қызметті қайта бастағысы келетін адамдар үшін":"Для лиц без стажа, а также для лиц, желающих возобновить педагогическую деятельность","Әдістемелік кабинеттердің (орталықтардың) әдіскерлері үшін":"Для методистов методических кабинетов (центров)","Педагогика және психология негіздері":"Основы педагогики и психологии","Заңнаманы және нормативтік-құқықтық актілерді білу":"Знание законодательства и нормативных правовых актов"});
+const D={"Жеке кабинет":"Личный кабинет","Профильді өңдеу":"Редактировать профиль","Сақтау":"Сохранить","Тарихты тазалау":"Очистить историю","Аккаунтты жою":"Удалить аккаунт","Басқа пәндер":"Другие предметы","Қазақ тілі мен әдебиеті":"Казахский язык и литература","Орыс тілі мен әдебиеті":"Русский язык и литература","Информатика":"Информатика","Физика":"Физика","Химия":"Химия","Биология":"Биология","География":"География","Дүниежүзі тарихы":"Всемирная история","Бастауыш сынып":"Начальные классы","Дене шынықтыру":"Физическая культура","Музыка, көркем еңбек":"Музыка, художественный труд","жақында":"скоро","Басты":"Главная","Көмекші":"Помощник","Кіру":"Войти","Шығу":"Выйти","Тіркелу":"Регистрация","Көмекшіге сұрақ қою":"Задать вопрос помощнику","пән":"предметов","көмекші":"помощник","AI көмекші":"AI-помощник","Пәндер":"Предметы","Математика":"Математика","Қазақ тілі":"Казахский язык","Қазақстан тарихы":"История Казахстана","Құқық негіздері":"Основы права","Ағылшын тілі":"Английский язык","Сұрағыңызды жазыңыз...":"Напишите вопрос...","Жіберу":"Отправить","Артқа":"Назад","Келесі":"Далее","Аяқтау":"Завершить","Тамаша нәтиже!":"Отличный результат!","Жақсы, жалғастырыңыз":"Хорошо, продолжайте","Қайталап көрейік":"Давайте повторим","Жаңа тест":"Новый тест","Қателерді талдау":"Разбор ошибок","Дұрыс":"Верно","Қате":"Неверно","AI түсіндірсін":"Объяснить с AI","Соңғы тесттер":"Последние тесты","Аты-жөні":"ФИО","Құпиясөз":"Пароль","Құпиясөзді қайталаңыз":"Повторите пароль","Аттестация санаты":"Категория аттестации","Мысалы, Айгүл Сәрсенова":"Например, Айгуль Сарсенова","Аты-жөніңізді енгізіңіз":"Введите ФИО","Құпиясөздер сәйкес емес":"Пароли не совпадают","Қазақ әдебиеті":"Казахская литература","Орыс тілі":"Русский язык","Орыс әдебиеті":"Русская литература","Музыка":"Музыка","Көркем еңбек":"Художественный труд","Өзін-өзі тану":"Самопознание","Тест сұрақтарының саны":"Количество вопросов в тесте","Сұрақтар құжаттардағы түпнұсқа тілде берілген.":"Вопросы приведены на языке оригинальных документов."};
+Object.assign(D,{"Тест тапсыру":"Пройти тест","санат":"категорий","сұрақ":"вопросов","Жауап парағы":"Бланк ответов","Пән":"Предмет","Бір сұраққа жауап беріп көріңіз":"Попробуйте ответить на один вопрос","Басқа сұрақ":"Другой вопрос","Толық тест тапсыру":"Пройти полный тест","Дұрыс! Жарайсыз.":"Верно! Молодец.","Тест тапсырыңыз":"Пройдите тест","Тіркеу парағы":"Регистрационный лист","Кіру парағы":"Лист входа","Уақыт":"Время","Педагогика":"Педагогика"});
+Object.assign(D,{"Тестіленетін педагогтердің түрлері":"Виды тестируемых педагогов","Өзіңізге сәйкесін таңдаңыз":"Выберите свою группу","Таңдалған топ:":"Выбранная группа:","Мектепке дейінгі білім беру":"Дошкольное образование","Бастауыш және орта білім":"Начальное и среднее образование","Қосымша білім":"Дополнительное образование","ТжКББ":"ТиПО","Арнайы білім":"Специальное образование","Басшылар":"Руководители","Жұмысқа орналастыру және қайта бастау":"Трудоустройство и возобновление","Әдіскерлер":"Методисты","Мектепке дейінгі ұйымдардың және жалпы білім беретін мектептердің, лицейлер мен гимназиялардың мектепалды сыныптарының педагогтері үшін":"Для педагогов дошкольных организаций и предшкольных классов общеобразовательных школ, лицеев и гимназий","Бастауыш, негізгі орта және жалпы орта білім беру ұйымдарының педагогтері үшін":"Для педагогов организаций начального, основного среднего и общего среднего образования","Қосымша білім беру ұйымдарының педагогтері үшін":"Для педагогов организаций дополнительного образования","Техникалық және кәсіптік, орта білімнен кейінгі білім беру ұйымдарының педагогтері үшін":"Для педагогов организаций технического и профессионального, послесреднего образования","Арнаулы білім беру ұйымдарының педагогтері мен білім беру ұйымдарының арнаулы педагогтері үшін":"Для педагогов специальных организаций образования и специальных педагогов организаций образования","Білім беру ұйымдарының басшылары үшін":"Для руководителей организаций образования","Өтілі жоқ және педагогикалық қызметті қайта бастағысы келетін адамдар үшін":"Для лиц без стажа, а также для лиц, желающих возобновить педагогическую деятельность","Әдістемелік кабинеттердің (орталықтардың) әдіскерлері үшін":"Для методистов методических кабинетов (центров)","Педагогика және психология негіздері":"Основы педагогики и психологии","Заңнаманы және нормативтік-құқықтық актілерді білу":"Знание законодательства и нормативных правовых актов"});
 Object.assign(D,{"Пәні":"Предмет","Пәні:":"Предмет:","орташа нәтиже":"средний результат","үздік нәтиже":"лучший результат","тест тапсырылды":"тестов пройдено","Қателерді қайталау":"Повторить ошибки","Пәнді өзгерту":"Сменить предмет","Нәтижемен бөлісу":"Поделиться результатом","Жабу":"Закрыть","Фотоны өшіру":"Удалить фото","Пәніңізді таңдаңыз":"Выберите свой предмет","Пәнді таңдаңыз":"Выберите предмет","Кабинет сіздің пәніңізге құрылады. Кейін өзгертуге болады.":"Кабинет строится вокруг вашего предмета. Его можно изменить позже."});
-const FR=[["сенің жауабың: жоқ", "твой ответ: нет"], ["сенің жауабың:", "твой ответ:"], ["дұрыс жауап:", "правильный ответ:"], [" дұрыс · ", " верно · "], ["Педагог-сарапшы", "Педагог-эксперт"], ["Педагог-зерттеуші", "Педагог-исследователь"], ["Педагог-шебер", "Педагог-мастер"]];
+const FR=[["сіздің жауабыңыз: жоқ", "ваш ответ: нет"], ["сіздің жауабыңыз:", "ваш ответ:"], ["дұрыс жауап:", "правильный ответ:"], [" дұрыс · ", " верно · "], ["Педагог-сарапшы", "Педагог-эксперт"], ["Педагог-зерттеуші", "Педагог-исследователь"], ["Педагог-шебер", "Педагог-мастер"]];
 const ruq=n=>{const m=n%10,c=n%100;return n+' '+(m===1&&c!==11?'вопрос':m>=2&&m<=4&&(c<12||c>14)?'вопроса':'вопросов')};
 function trs(s){
  const pre=(/^[^\p{L}\p{N}]*/u.exec(s)||[''])[0],core=s.slice(pre.length).trimEnd(),post=s.slice(pre.length+core.length);
@@ -72,14 +79,17 @@ function route({keepScroll=false}={}){
  else if(p==='test'){if(T&&!T.t0)T.t0=Date.now();v.innerHTML=T?testV():RES?resV():pickV()}
   else if(p==='cabinet')v.innerHTML=cabV();
  else v.innerHTML=homeV();
- tr(document.body);document.documentElement.lang=lang==='ru'?'ru':'kk';window.scrollTo(0,keepScroll?oldScrollY:0);
+ tr(document.body);document.documentElement.lang=lang==='ru'?'ru':'kk';document.title=L('UstazMind — аттестацияға дайындық','UstazMind — подготовка к аттестации');window.scrollTo(0,keepScroll?oldScrollY:0);
  // Таймер басқа бетте де жүреді: уақыт біткенде тест сонда да аяқталып, нәтиже сақталады.
  if(T&&T.t0)tick();else clearInterval(timer);
 }
 addEventListener('hashchange',route);
 
 // Пән жолы: жауап парағындағыдай сопақ белгі + атауы + сұрақ/уақыт.
-const sbtn=(k,v)=>{const n=Q.filter(q=>q[0]===k).length;if(!n)return `<button class="sb" type="button" disabled><span class="bub" aria-hidden="true"></span><b>${v[1]}</b><small>${lang==='ru'?'скоро':'жақында'}</small></button>`;return `<button type="button" class="sb" onclick="startTest('${k}')"><span class="bub" aria-hidden="true"></span><b>${v[1]}</b><small>${lang==='ru'?`${n} вопр. · ${testDurationMinutes(k)} мин`:`${n} сұрақ · ${testDurationMinutes(k)} мин`}</small></button>`};
+// Әр пәннің сұрақ саны бір рет есептеледі (ТжКБ-мен бірге 250-ден астам батырма бар).
+const QC={};Q.forEach(q=>{if(q)QC[q[0]]=(QC[q[0]]||0)+1});
+// a — батырмаға қосымша атрибут (мысалы, ТжКБ іздеуіне арналған data-s).
+const sbtn=(k,v,a='')=>{const n=QC[k]||0;if(!n)return `<button class="sb" type="button" disabled${a}><span class="bub" aria-hidden="true"></span><b>${v[1]}</b><small>${v[2]?v[2]+' · ':''}${lang==='ru'?'скоро':'жақында'}</small></button>`;return `<button type="button" class="sb" onclick="startTest('${k}')"${a}><span class="bub" aria-hidden="true"></span><b>${v[1]}</b><small>${lang==='ru'?`${n} вопр. · ${testDurationMinutes(k)} мин`:`${n} сұрақ · ${testDurationMinutes(k)} мин`}</small></button>`};
 const PEN_O='<svg class="pen-o" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M70 6C40 2 8 14 6 34s30 32 60 30 50-14 48-32S86 4 52 8"/></svg>';
 const PEN_OK='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17c3 2 6 6 8 9 4-9 9-16 15-21"/></svg>';
 const PEN_NO='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 7c6 6 12 12 18 19M25 6C18 13 12 19 6 26"/></svg>';
@@ -107,7 +117,7 @@ function sampleAns(k){
  box.querySelectorAll('.sop').forEach((b,i)=>{b.disabled=true;if(i===k)b.classList.add('s',ok?'right':'wrong');if(i===q[3]){b.classList.add('key');b.querySelector('.bub').insertAdjacentHTML('beforeend',PEN_O)}});
  const n=$('#smpNote'),ru=lang==='ru';
  n.className='sh-note pen';
- n.textContent=ok?(ru?'Верно! Молодец.':'Дұрыс! Жарайсың.'):(ru?'Правильно — ':'Дұрысы — ')+'ABCD'[q[3]];
+ n.textContent=ok?(ru?'Верно! Молодец.':'Дұрыс! Жарайсыз.'):(ru?'Правильно — ':'Дұрысы — ')+'ABCD'[q[3]];
  n.insertAdjacentHTML('afterend',`<a class="btn sm" href="#/test">${ru?'Пройти полный тест':'Толық тест тапсыру'}</a>`);
 }
 function sampleNext(){SMP=pickSample();const s=$('#smp');if(!s)return;const wrap=s.parentNode;wrap.outerHTML=sampleV();tr($('#smp'))}
@@ -115,7 +125,7 @@ function sampleNext(){SMP=pickSample();const s=$('#smp');if(!s)return;const wrap
 const HOME_SUBJ=['prim','kazlang','math','ruslang','eng','hist','pe','kazlit'];
 function homeV(){
  // Ұран емес, нақты дерек: тест форматы, уақыт, сұрақ саны, санат шектері.
- const nS=Object.keys(SUBJ).length,more=nS-HOME_SUBJ.length,num=n=>n.toLocaleString('ru-RU');
+ const nS=MAIN_KEYS.length,more=nS-HOME_SUBJ.length,num=n=>n.toLocaleString('ru-RU');
  return `<section class="hero w"><div class="hero-txt">
  <p class="over">${L('Педагогтердің біліктілігін бағалау, 2026','Оценка квалификации педагогов, 2026')}</p>
  <h1>${L('Аттестацияға күніне <em>25&nbsp;сұрақпен</em> дайындалыңыз','Готовьтесь к аттестации <em>по&nbsp;25&nbsp;вопросов</em> в&nbsp;день')}</h1>
@@ -142,7 +152,7 @@ function chatV(){
  <div class="chx-head"><div class="chx-t"><b>${ru?'Помощник':'Көмекші'}</b><small>${ru?'Отвечает по педагогике, методике и вашему предмету':'Педагогика, әдістеме және пәніңіз бойынша жауап береді'}</small></div><div class="chx-r"><button class="newc" type="button" onclick="newChat()" title="${ru?'Новый чат':'Жаңа чат'}">${chI('newc')}<span>${ru?'Новый чат':'Жаңа чат'}</span></button></div></div>
  <div class="mwrap"><div class="msgs" id="ms" aria-live="polite" onscroll="chatScroll()"></div><button class="to-bot" id="tb" type="button" onclick="scrollBot()" aria-label="${ru?'Вниз':'Төменге'}">${chI('down')}</button></div>
  <input type="file" id="cf" hidden multiple accept="image/*,.pdf,.docx,.txt,.md,.csv" onchange="addFiles([...this.files]);this.value=''">
- <div class="comp"><div class="att-bar" id="ab"></div><textarea id="ci" rows="1" maxlength="4500" placeholder="${ru?'Напиши вопрос...':'Сұрағыңды жаз...'}" oninput="chatGrow(this)" onkeydown="chatKey(event)" onpaste="chatPaste(event)"></textarea>
+ <div class="comp"><div class="att-bar" id="ab"></div><textarea id="ci" rows="1" maxlength="4500" placeholder="${ru?'Напишите вопрос...':'Сұрағыңызды жазыңыз...'}" oninput="chatGrow(this)" onkeydown="chatKey(event)" onpaste="chatPaste(event)"></textarea>
  <div class="comp-row"><button class="att-btn" type="button" onclick="document.getElementById('cf').click()" aria-label="${ru?'Прикрепить фото или документ':'Фото немесе құжат тіркеу'}" title="${ru?'Фото или документ':'Фото немесе құжат'}">${chI('clip')}</button><span class="hint">${ru?'Enter — отправить · Shift+Enter — новая строка':'Enter — жіберу · Shift+Enter — жаңа жол'}</span><button class="sendb" id="sb" type="button" onclick="busy?stopGen():send()" aria-label="${ru?'Отправить':'Жіберу'}">${chI('send')}</button></div></div></div></div>`;
 }
 /* ---------- Файл / фото тіркеу ---------- */
@@ -382,7 +392,7 @@ function pickCat(id){
 function catalogV(){
  const cur=curCat();
  const sel=TCATS.find(c=>c[0]===cur);
- return `<section class="cat" aria-labelledby="catT"><div class="cat-head"><h2 id="catT">Тестіленетін педагогтердің түрлері</h2><p class="mu">Өзіңе сәйкесін таңда</p></div>
+ return `<section class="cat" aria-labelledby="catT"><div class="cat-head"><h2 id="catT">Тестіленетін педагогтердің түрлері</h2><p class="mu">Өзіңізге сәйкесін таңдаңыз</p></div>
  <div class="cat-grid" role="group" aria-labelledby="catT">${TCATS.map(c=>`<button type="button" class="cat-i${c[0]===cur?' on':''}" aria-pressed="${c[0]===cur}" onclick="pickCat('${c[0]}')"><span class="box" aria-hidden="true"></span><span class="ct"><b>${c[1]}</b><small>${c[2]}</small></span></button>`).join('')}</div>
  <p class="cat-sel mu" aria-live="polite">${sel?`<span>Таңдалған топ:</span> <strong>${sel[1]}</strong><br><span>${TINFO[sel[0]][lang==='ru'?1:0]}</span>`:''}</p></section>`;
 }
@@ -401,9 +411,29 @@ meth:['metod']
 function subsV(){
  const cur=curCat();
  const list=keys=>keys.map(k=>sbtn(k,SUBJ[k])).join('');
- if(!cur)return `<div class="subs">${list(Object.keys(SUBJ))}</div>`;
+ if(!cur)return `<div class="subs">${list(MAIN_KEYS)}</div>`;
  if(cur==='school')return `<div class="subs">${list(SCHOOL_KEYS)}</div>`;
- return `<div class="subs">${(CAT_SUBJ[cur]||[]).map(k=>k==='*'?list(SCHOOL_KEYS):Object.hasOwn(SUBJ,k)?sbtn(k,SUBJ[k]):'').join('')}</div>`;
+ return `<div class="subs">${(CAT_SUBJ[cur]||[]).map(k=>k==='*'?list(SCHOOL_KEYS):Object.hasOwn(SUBJ,k)?sbtn(k,SUBJ[k]):'').join('')}</div>${cur==='tipo'?tvetV():''}`;
+}
+/* ---------- ТжКБ мамандықтары: салалар бойынша жиналмалы тізім және іздеу ---------- */
+function tvetV(){
+ const ru=lang==='ru';
+ return `<h3 class="cat-subh">${ru?'Специальности ТиПО':'ТжКБ мамандықтары'} <small>${TVET_KEYS.length}</small></h3>
+ <p class="mu tv-note">${ru?'По классификатору специальностей ТиПО (приказ МОН РК №500). Тест по специальности откроется, когда в базу добавят её вопросы.':'ТжКБ мамандықтарының сыныптауышы бойынша (ҚР БҒМ №500 бұйрығы). Мамандықтың сұрақтары қорға қосылғанда, оның тесті ашылады.'}</p>
+ <div class="tv-find"><label for="tvq">${ru?'Поиск специальности':'Мамандықты іздеу'}</label><input id="tvq" type="search" autocomplete="off" placeholder="${ru?'Название или код, например 07161300':'Атауы немесе коды, мысалы 07161300'}" oninput="tvFilter(this.value)"></div>
+ <div class="tv-list">${TVET.fields.map(([f,n])=>{const ks=tvetOf(f);return `<details class="tv-g"><summary><span class="tv-c">${f}</span><b>${esc(n)}</b><small data-n="${ks.length}">${ks.length}</small></summary><div class="subs">${ks.map(k=>sbtn(k,SUBJ[k],` data-s="${esc((SUBJ[k][2]+' '+SUBJ[k][1]).toLowerCase())}"`)).join('')}</div></details>`}).join('')}</div>
+ <p class="mu tv-none" hidden>${ru?'Ничего не найдено. Проверьте название или код.':'Ештеңе табылмады. Атауын немесе кодын тексеріңіз.'}</p>`;
+}
+// Іздеу бетті қайта салмайды (жазып отырған өріс фокусын жоғалтпайды): сәйкес келмейтінін жасырады.
+function tvFilter(v){
+ const q=String(v||'').trim().toLowerCase();let any=false;
+ document.querySelectorAll('.tv-g').forEach(g=>{
+  let n=0;
+  g.querySelectorAll('.sb').forEach(b=>{const ok=!q||b.dataset.s.includes(q);b.hidden=!ok;if(ok)n++});
+  const c=g.querySelector('summary small');c.textContent=q?`${n} / ${c.dataset.n}`:c.dataset.n;
+  g.hidden=!n;g.open=!!q&&n>0;if(n)any=true;
+ });
+ const no=$('.tv-none');if(no)no.hidden=any;
 }
 /* ---------- Тест ---------- */
 function pickV(){
@@ -468,10 +498,10 @@ function resV(){
  const {T:t,c,n,p,sec}=RES;
  return `<div class="w pg"><div class="sheet res-sheet"><i class="rm tl"></i><i class="rm tr"></i><i class="rm bl"></i><i class="rm br"></i>
  <div class="score"><b>${p}%</b>${PEN_O}</div>
- <div class="res-txt"><h2 class="pen">${p>=80?'Тамаша нәтиже!':p>=50?'Жақсы, жалғастыр':'Қайталап көрейік'}</h2><p class="mu">${c} / ${n} дұрыс · ${fmt(sec)}</p>
+ <div class="res-txt"><h2 class="pen">${p>=80?'Тамаша нәтиже!':p>=50?'Жақсы, жалғастырыңыз':'Қайталап көрейік'}</h2><p class="mu">${c} / ${n} дұрыс · ${fmt(sec)}</p>
  <button type="button" class="btn" onclick="RES=null;route()">Жаңа тест</button></div></div>
  <h3 class="rev-h">Қателерді талдау</h3>
- <ol class="rev">${t.qs.map((q,i)=>{const ok=t.a[i]===q[3];return `<li class="rv ${ok?'ok':'no'}"><span class="mk">${ok?PEN_OK:PEN_NO}</span><div><p class="q">${i+1}. ${esc(QT(q)[0])}</p><p class="mu">${ok?'<span class="ok-t">Дұрыс</span>':`<span class="bad-t">Қате</span> · сенің жауабың: ${t.a[i]<0?'жоқ':esc(QT(q)[1][t.a[i]])}`} · дұрыс жауап: <b>${esc(QT(q)[1][q[3]])}</b></p>
+ <ol class="rev">${t.qs.map((q,i)=>{const ok=t.a[i]===q[3];return `<li class="rv ${ok?'ok':'no'}"><span class="mk">${ok?PEN_OK:PEN_NO}</span><div><p class="q">${i+1}. ${esc(QT(q)[0])}</p><p class="mu">${ok?'<span class="ok-t">Дұрыс</span>':`<span class="bad-t">Қате</span> · сіздің жауабыңыз: ${t.a[i]<0?'жоқ':esc(QT(q)[1][t.a[i]])}`} · дұрыс жауап: <b>${esc(QT(q)[1][q[3]])}</b></p>
  ${ok?'':`<button type="button" class="chip" onclick="pend='Мына сұрақтың дұрыс жауабы неге «${esc(QT(q)[1][q[3]]).replace(/'/g,'’')}» екенін түсіндір: ${esc(QT(q)[0]).replace(/'/g,'’')}';location.hash='#/chat'">AI түсіндірсін</button>`}</div></li>`}).join('')}</ol></div>`;
 }
 
@@ -479,6 +509,12 @@ function resV(){
 // Аккаунттар мен нәтижелер MySQL дерекқорында сақталады; браузерде тек тіл, тақырып және чат тарихы қалады.
 var ME=null,U=null,DATA={hist:[],wrong:{}},mode='in',after='#/';
 const L=(kk,ru)=>lang==='ru'?ru:kk;
+// Тіркелу мен профильдегі «Пәні» тізімі: мектеп пәндері, блоктар және салалары бойынша ТжКБ мамандықтары.
+function subjOpts(sel){
+ const o=k=>`<option value="${k}"${k===sel?' selected':''}>${esc(SUBJ[k][1])}</option>`,g=(t,ks)=>`<optgroup label="${esc(t)}">${ks.map(o).join('')}</optgroup>`;
+ return g(L('Мектеп пәндері','Школьные предметы'),SCHOOL_KEYS)+g(L('Басқа блоктар','Другие блоки'),Object.keys(BLOCK_SUBJ))
+  +TVET.fields.map(([f,n])=>g(`${L('ТжКБ','ТиПО')} · ${f} ${n}`,tvetOf(f))).join('');
+}
 const ERRM={NETWORK:['Сервермен байланыс жоқ. Интернетті немесе серверді тексеріңіз.','Нет связи с сервером. Проверьте интернет или сервер.'],
  DB_NOT_CONFIGURED:['Дерекқор бапталмаған. Сервердегі .env файлын тексеріңіз.','База данных не настроена. Проверьте файл .env на сервере.'],
  DB_UNAVAILABLE:['Дерекқорға қосылу мүмкін болмады. MySQL қосулы екенін тексеріңіз.','Не удалось подключиться к базе данных. Проверьте, запущен ли MySQL.'],
@@ -573,7 +609,7 @@ function loginV(){
  if(mode==='in')f+=F('pw','Құпиясөз','type="password" autocomplete="current-password"')+`<div class="fgt"><button type="button" class="lnk" onclick="setMode('reset')">${L('Құпиясөзді ұмыттыңыз ба?','Забыли пароль?')}</button></div>`;
  if(up){
   f+=F('pw','Құпиясөз',`type="password" autocomplete="new-password" placeholder="${L('кемі 8 таңба','минимум 8 символов')}"`)+pwNew('pw2')
-   +'<label>Аттестация санаты<select id="ct">'+CATS.map(c=>`<option>${c}</option>`).join('')+'</select></label><label>Пәні<select id="su"><option value="" selected disabled>Пәнді таңдаңыз</option>'+Object.entries(SUBJ).map(([k,v])=>`<option value="${k}">${v[1]}</option>`).join('')+'</select></label>'
+   +'<label>Аттестация санаты<select id="ct">'+CATS.map(c=>`<option>${c}</option>`).join('')+'</select></label><label>Пәні<select id="su"><option value="" selected disabled>Пәнді таңдаңыз</option>'+subjOpts()+'</select></label>'
    +`<label class="chk"><input type="checkbox" id="ok"><span>${L('Аты-жөнімді, email-імді және тест нәтижелерімді UstazMind сайтында сақтауға және өңдеуге келісемін.','Согласен(на) на хранение и обработку моих ФИО, email и результатов тестов на сайте UstazMind.')}</span></label>`;
   if(sent)f+=codeBox;
  }
@@ -581,7 +617,11 @@ function loginV(){
  const btn=mode==='in'?'Кіру':sent?(up?'Тіркелу':L('Құпиясөзді сақтау','Сохранить пароль')):L('Код жіберу','Отправить код');
  const note=up?`<p class="mu af-note">${L('Деректер UstazMind серверінде сақталады. Құпиясөз тек шифрланған түрде сақталады.','Данные хранятся на сервере UstazMind. Пароль хранится только в зашифрованном виде.')}</p>`
   :rs?`<p class="af-note"><button type="button" class="lnk" onclick="setMode('in')">← ${L('Кіру бетіне оралу','Вернуться ко входу')}</button></p>`:'';
- return `<section class="auth w"><div class="ah"><h1>${rs?L('Құпиясөзді қалпына келтіру','Восстановление пароля'):up?'Аккаунт аш — прогресің сақталады':'Қайта оралғаныңа қуаныштымыз'}</h1><p>${rs?L('Email-ге 6 таңбалы код жібереміз. Кодты енгізіп, жаңа құпиясөз қойыңыз.','Мы отправим на email 6-значный код. Введите его и задайте новый пароль.'):'Тест нәтижелерің, пәндер бойынша пайыздарың және аттестация санатың бір жерде тұрады.'}</p></div>
+ // Кірмеген адам «Тест», «Көмекші» не кабинетті ашса, неге кіру керегін айтамыз.
+ const why={'#/test':L('Тест тапсыру үшін аккаунтқа кіріңіз немесе тіркеліңіз','Чтобы пройти тест, войдите или зарегистрируйтесь'),
+  '#/chat':L('Көмекшіге сұрақ қою үшін аккаунтқа кіріңіз немесе тіркеліңіз','Чтобы задать вопрос помощнику, войдите или зарегистрируйтесь'),
+  '#/cabinet':L('Жеке кабинетті ашу үшін аккаунтқа кіріңіз','Чтобы открыть личный кабинет, войдите в аккаунт')}[after];
+ return `<section class="auth w"><div class="ah">${why&&!rs?`<p class="over" role="status">${why}</p>`:''}<h1>${rs?L('Құпиясөзді қалпына келтіру','Восстановление пароля'):up?L('Аккаунт ашыңыз — прогресіңіз сақталады','Создайте аккаунт — прогресс сохранится'):L('Қайта оралғаныңызға қуаныштымыз','Рады видеть вас снова')}</h1><p>${rs?L('Email-ге 6 таңбалы код жібереміз. Кодты енгізіп, жаңа құпиясөз қойыңыз.','Мы отправим на email 6-значный код. Введите его и задайте новый пароль.'):L('Тест нәтижелеріңіз, пәндер бойынша пайыздарыңыз және аттестация санатыңыз бір жерде тұрады.','Результаты тестов, проценты по предметам и ваша категория аттестации — в одном месте.')}</p></div>
  <div class="sheet af" oninput="authSave(event)" onchange="authSave(event)" onkeydown="if(event.key==='Enter'&&event.target.tagName==='INPUT'&&event.target.type!=='checkbox'){event.preventDefault();submitAuth()}"><i class="rm tl"></i><i class="rm tr"></i><i class="rm bl"></i><i class="rm br"></i><div class="af-h">${rs?L('Құпиясөзді қалпына келтіру','Восстановление пароля'):up?'Тіркеу парағы':'Кіру парағы'}</div>${rs?'':`<div class="seg"><button type="button" class="${up?'':'on'}" onclick="setMode('in')">Кіру</button><button type="button" class="${up?'on':''}" onclick="setMode('up')">Тіркелу</button></div>`}
  ${f}
  <p class="er" id="er" role="alert"></p><button type="button" class="btn wide" id="authBtn" onclick="submitAuth()">${btn}</button>
@@ -687,7 +727,7 @@ function cabV(){
  let body;
  if(!sb){
   body=`<div class="hr"></div><h3 class="pick-h">Пәніңізді таңдаңыз</h3><p class="mu">Кабинет сіздің пәніңізге құрылады. Кейін өзгертуге болады.</p>
-  <div class="pick-row"><select id="es0">${Object.entries(SUBJ).map(([k,v])=>`<option value="${k}">${v[1]}</option>`).join('')}</select><button type="button" class="btn" onclick="setSubj($('#es0').value)">Сақтау</button></div>`;
+  <div class="pick-row"><select id="es0">${subjOpts()}</select><button type="button" class="btn" onclick="setSubj($('#es0').value)">Сақтау</button></div>`;
  }else{
   const H=DATA.hist.filter(h=>h.s===sb),n=H.length;
   const avg=n?Math.round(H.reduce((a,x)=>a+x.p,0)/n):0,best=n?Math.max(...H.map(x=>x.p)):0;
@@ -709,7 +749,7 @@ function cabV(){
  const edit=EDIT?`<div class="card cab-edit" id="cabEdit"><h3>Профильді өңдеу</h3>
  <label>Аты-жөні<input id="en" value="${esc(me())}"></label>
  <label>Аттестация санаты<select id="ec">${CATS.map(c=>`<option${c===cat()?' selected':''}>${c}</option>`).join('')}</select></label>
- <label>Пәні<select id="es">${Object.entries(SUBJ).map(([k,v])=>`<option value="${k}"${k===sb?' selected':''}>${v[1]}</option>`).join('')}</select></label>
+ <label>Пәні<select id="es">${subjOpts(sb)}</select></label>
  <p class="mu cab-mail">Email: <b>${esc(u.email||'')}</b></p>
  <div class="acts"><button type="button" class="btn" onclick="saveProf()">Сақтау</button><button type="button" class="btn o" onclick="EDIT=false;PWC=null;route({keepScroll:true})">Жабу</button></div>
  ${pwcV()}
@@ -773,7 +813,7 @@ async function shareRes(){
  x.fillStyle='#1D1B17';x.font='700 46px Geologica, sans-serif';x.fillText(`${sn}, ${h.n} ${ru?'вопросов':'сұрақ'}`,130,372);
  x.font='500 280px Literata, Georgia, serif';const txt=h.p+'%',tw=x.measureText(txt).width;x.fillText(txt,160,700);
  x.strokeStyle='#B8322A';x.lineWidth=7;x.lineCap='round';x.beginPath();x.ellipse(160+tw/2,600,tw/2+80,170,-0.04,0.3*Math.PI,2.25*Math.PI);x.stroke();
- x.save();x.translate(130,905);x.rotate(-0.04);x.fillStyle='#B8322A';x.font='italic 500 84px Literata, Georgia, serif';x.fillText(h.p>=70?(ru?'Молодец!':'Жарайсың!'):(ru?'Вперёд!':'Алға!'),0,0);x.restore();
+ x.save();x.translate(130,905);x.rotate(-0.04);x.fillStyle='#B8322A';x.font='italic 500 84px Literata, Georgia, serif';x.fillText(h.p>=70?(ru?'Молодец!':'Жарайсыз!'):(ru?'Вперёд!':'Алға!'),0,0);x.restore();
  x.fillStyle='#6B655B';x.font='500 32px Geologica, sans-serif';x.textAlign='right';x.fillText(fmtDay(h.d,ru),950,900);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;
  const file=new File([blob],'UstazMind-natije.png',{type:'image/png'});
@@ -781,11 +821,11 @@ async function shareRes(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 async function clrHist(){
- if(!confirm(lang==='ru'?'Очистить всю историю тестов?':'Барлық тест тарихы өшіріледі. Жалғастырасың ба?'))return;
+ if(!confirm(lang==='ru'?'Очистить всю историю тестов?':'Барлық тест тарихы өшіріледі. Жалғастырасыз ба?'))return;
  try{await api('attempts/clear',{});st.s(qk(),[]);DATA={hist:[],wrong:{}};EDIT=false;PWC=null;route()}catch(e){alert(errText(e))}
 }
 async function delAcc(){
- if(!confirm(lang==='ru'?'Удалить аккаунт и всю историю? Это действие нельзя отменить.':'Аккаунт пен барлық нәтиже біржола өшіріледі. Жалғастырасың ба?'))return;
+ if(!confirm(lang==='ru'?'Удалить аккаунт и всю историю? Это действие нельзя отменить.':'Аккаунт пен барлық нәтиже біржола өшіріледі. Жалғастырасыз ба?'))return;
  try{await api('me/delete',{});try{localStorage.removeItem('att_c_'+U);localStorage.removeItem(qk())}catch(e){}setMe(null);EDIT=false;PWC=null;location.hash='#/';route()}catch(e){alert(errText(e))}
 }
 
@@ -793,6 +833,14 @@ async function delAcc(){
 (function(){const b=document.createElement('button');b.className='totop';b.type='button';b.title='Жоғарыға';b.setAttribute('aria-label','Жоғарыға');
 b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>';
 b.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.appendChild(b);
-const f=()=>b.classList.toggle('on',(window.scrollY||document.documentElement.scrollTop)>400);addEventListener('scroll',f,{passive:true});f()})();
+// Телефонда батырма мәтінді жаппауы үшін тек жоғары қарай айналдырғанда шығады да, 2,5 секундтан кейін жасырылады.
+const phone=matchMedia('(max-width:900px)');let lastY=window.scrollY||0,hideT=0;
+const f=()=>{const y=window.scrollY||document.documentElement.scrollTop;
+ if(!phone.matches){clearTimeout(hideT);b.classList.toggle('on',y>400);lastY=y;return}
+ const dy=y-lastY;if(y>400&&Math.abs(dy)<=2)return;
+ if(y<=400||dy>0){clearTimeout(hideT);b.classList.remove('on')}
+ else{b.classList.add('on');clearTimeout(hideT);hideT=setTimeout(()=>b.classList.remove('on'),2500)}
+ lastY=y};
+addEventListener('scroll',f,{passive:true});f()})();
 
 boot();

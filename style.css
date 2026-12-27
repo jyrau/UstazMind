@@ -48,7 +48,6 @@ em{font-style:italic}
 .w{width:min(1160px,100% - 48px);margin-inline:auto}
 .mu{color:var(--mu)}
 [hidden]{display:none!important}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .ic{width:1.1em;height:1.1em;vertical-align:-.16em;flex:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 
@@ -207,6 +206,30 @@ footer{margin-top:clamp(72px,9vw,128px);border-top:1px solid var(--line);padding
 select{appearance:none;-webkit-appearance:none;min-height:46px;padding:0 42px 0 14px;border:1.2px solid var(--line2);border-radius:2px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23857C6C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/18px no-repeat;font-weight:500;cursor:pointer}
 .cat-subh{margin:44px 0 0;padding-bottom:12px;border-bottom:1.5px solid var(--tx);font-size:clamp(28px,3vw,38px);font-weight:450;letter-spacing:-.02em}
 .cat-subh+.subs{border-top:0}
+/* ТжКБ мамандықтары: салалар бойынша жиналмалы тізім */
+.cat-subh small{margin-left:6px;color:var(--mu);font-size:.5em;font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums}
+.tv-note{max-width:80ch;margin-top:12px;font-size:15px;line-height:1.55}
+.tv-find{max-width:520px;margin:18px 0 22px}
+.tv-find label{font-size:15px;font-weight:600}
+.tv-list{border-top:1.5px solid var(--tx)}
+.tv-g{border-bottom:1px solid var(--line)}
+.tv-g summary{display:flex;align-items:baseline;gap:14px;padding:16px 0;cursor:pointer;list-style:none}
+.tv-g summary::-webkit-details-marker{display:none}
+.tv-g summary b{font-weight:500;font-size:18px;line-height:1.35}
+.tv-g summary small{margin-left:auto;color:var(--mu);font-size:14px;font-variant-numeric:tabular-nums}
+.tv-g summary::after{content:"+";flex:none;width:1ch;color:var(--mu);font-size:20px;line-height:1}
+.tv-g[open] summary::after{content:"−"}
+.tv-g summary:hover b{background:linear-gradient(transparent 55%,var(--hl-mark) 55%,var(--hl-mark) 94%,transparent 94%)}
+.tv-c{flex:none;min-width:2.2ch;font:italic 500 19px/1 var(--serif);color:var(--ink)}
+.tv-g .subs{margin-bottom:18px;border-top:1px solid var(--line)}
+.tv-g[hidden],.sb[hidden]{display:none}
+.tv-none{padding:16px 0}
+/* Телефонда ұзын атау қысылмауы үшін коды мен «жақында» белгісі атаудың астына түседі */
+@media (max-width:640px){
+ .tv-g .sb{grid-template-columns:auto minmax(0,1fr);row-gap:3px}
+ .tv-g .sb::after{display:none}
+ .tv-g .sb small{grid-column:2;white-space:normal}
+}
 
 /* ---------- Тест ---------- */
 .test-pg{max-width:900px}

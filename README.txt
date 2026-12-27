@@ -14,6 +14,9 @@ EMAIL-КОД
 - .env ішінде SMTP_USER, SMTP_PASS (Gmail «Пароль приложения»), MAIL_FROM, APP_SECRET толтырылса,
   код поштаға келеді. Бос болса — тест режимі: код терминалда шығады.
 
+ИНТЕРНЕТКЕ ШЫҒАРУ (ALWAYSDATA.COM)
+- deploy-alwaysdata.bat файлын екі рет басыңыз. Қадамдары: README.md → «alwaysdata.com».
+
 МАҢЫЗДЫ
 - .env файлын ешкімге жібермеңіз және ZIP-ке салмаңыз (ішінде Gemini кілті мен Gmail құпиясөзі бар).
 - Сұрақ қосу: questions-src бумасындағы .txt файлдың СОҢЫНА қосып, «npm run questions» орындаңыз.

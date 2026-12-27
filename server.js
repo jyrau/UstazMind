@@ -2,9 +2,12 @@
 // UstazMind backend: сайт, Gemini AI көмекші, аккаунттар (MySQL) және email-код. Node.js 20+.
 // AI мен тесттер қосымша пакетсіз жұмыс істейді; аккаунттарға «npm install» (mysql2, nodemailer) керек.
 const http = require('node:http');
+const net = require('node:net');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const crypto = require('node:crypto');
+const {promisify} = require('node:util');
 
 const {dbConfig, createDb} = require('./backend/db');
 const {createMailer} = require('./backend/mail');
@@ -37,6 +40,61 @@ function loadEnv(file = path.join(ROOT, '.env'), target = process.env) {
     if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
     target[match[1]] = value;
   }
+}
+// Тыңдалатын мекенжай. alwaysdata оны IP (немесе HOST) айнымалысымен өзі береді,
+// Render-де HOST=0.0.0.0. Ештеңе берілмесе — тек осы компьютерден (127.0.0.1).
+function listenHost(env = process.env) {
+  for (const value of [env.IP, env.HOST]) {
+    const host = String(value || '').trim();
+    if (host === 'localhost' || net.isIP(host)) return host;
+  }
+  return '127.0.0.1';
+}
+// Статикалық файлдар: мазмұны, ETag және қысылған (br/gzip) нұсқалары жадта сақталады.
+// Файл өзгерсе (өлшемі не уақыты), келесі сұраныста қайта оқылады.
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.webmanifest']);
+const MIN_COMPRESS_BYTES = 1024;
+const brotli = promisify(zlib.brotliCompress);
+const gzip = promisify(zlib.gzip);
+function pickEncoding(header) {
+  const accepted = new Map();
+  for (const part of String(header || '').toLowerCase().split(',')) {
+    const [name, ...params] = part.split(';').map(s => s.trim());
+    const q = params.find(p => p.startsWith('q='));
+    if (name) accepted.set(name, q ? Number(q.slice(2)) : 1);
+  }
+  return ['br', 'gzip'].find(enc => accepted.get(enc) > 0) || null;
+}
+function etagMatches(header, etag) {
+  if (!header) return false;
+  const bare = etag.replace(/^W\//, '');
+  return String(header).split(',').some(t => { t = t.trim(); return t === '*' || t.replace(/^W\//, '') === bare; });
+}
+function createStaticFiles() {
+  const cache = new Map();
+  async function load(file) {
+    const st = await fs.promises.stat(file);
+    const stamp = `${st.size}-${st.mtimeMs}`;
+    let entry = cache.get(file);
+    if (!entry || entry.stamp !== stamp) {
+      const body = await fs.promises.readFile(file);
+      const hash = crypto.createHash('sha1').update(body).digest('base64url').slice(0, 20);
+      entry = {stamp, body, etag: `W/"${hash}"`, compressible: COMPRESSIBLE.has(path.extname(file)) && body.length >= MIN_COMPRESS_BYTES, encoded: new Map()};
+      cache.set(file, entry);
+    }
+    return entry;
+  }
+  function encoded(entry, enc) {
+    if (!entry.encoded.has(enc)) {
+      const job = enc === 'br'
+        ? brotli(entry.body, {params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: entry.body.length}})
+        : gzip(entry.body, {level: 9});
+      entry.encoded.set(enc, job);
+      job.catch(() => entry.encoded.delete(enc));
+    }
+    return entry.encoded.get(enc);
+  }
+  return {load, encoded};
 }
 function json(res, status, data, extra = {}) {
   const body = JSON.stringify(data);
@@ -132,6 +190,7 @@ function createServer({env = process.env, fetchImpl = globalThis.fetch, now = ()
   const maxPerMinute = numEnv(env.MAX_REQUESTS_PER_MINUTE, 12, 1, 10000);
   const maxDaily = numEnv(env.MAX_DAILY_REQUESTS, 300, 1, 100000);
   const counts = new Map();
+  const statics = createStaticFiles();
   const server = http.createServer(async (req, res) => {
     try {
       const u = new URL(req.url || '/', 'http://localhost');
@@ -218,16 +277,27 @@ function createServer({env = process.env, fetchImpl = globalThis.fetch, now = ()
       if (req.method !== 'GET' && req.method !== 'HEAD') {res.writeHead(405,{'Allow':'GET, HEAD'});return res.end();}
       const decoded = decodeURIComponent(pathname);
       // Explicit allowlist: secrets, node files and test files cannot be downloaded.
-      const allowedRoot = new Set(['/','/index.html','/script.js','/questions.js','/questions-extra.js','/style.css','/sw.js','/manifest.webmanifest']);
+      const allowedRoot = new Set(['/','/index.html','/script.js','/questions.js','/questions-extra.js','/tvet.js','/style.css','/sw.js','/manifest.webmanifest']);
       const allowedAsset = ((/^\/(assets|icons)\/[a-zA-Z0-9/_-]+\.(png|svg|ico)$/.test(decoded) || /^\/assets\/fonts\/[a-z0-9-]+\.woff$/.test(decoded)) && !decoded.includes('..'));
       if (!allowedRoot.has(decoded) && !allowedAsset) {res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});return res.end('Not found');}
       const rel = decoded === '/' ? 'index.html' : decoded.slice(1);
       const file = path.join(ROOT,rel);
-      try {
-        const contents = await fs.promises.readFile(file);
-        res.writeHead(200,{'Content-Type':MIME[path.extname(file)] || 'application/octet-stream','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin','Cache-Control': decoded === '/sw.js' ? 'no-cache' : 'public, max-age=0, must-revalidate'});
-        res.end(req.method === 'HEAD' ? undefined : contents);
-      } catch {res.writeHead(404);res.end('Not found');}
+      let entry;
+      try { entry = await statics.load(file); } catch {res.writeHead(404);return res.end('Not found');}
+      const headers = {'Content-Type':MIME[path.extname(file)] || 'application/octet-stream','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin','Cache-Control': decoded === '/sw.js' ? 'no-cache' : 'public, max-age=0, must-revalidate','ETag':entry.etag};
+      if (entry.compressible) headers.Vary = 'Accept-Encoding';
+      // Браузерде сол нұсқа бар болса — 304, файл қайта жүктелмейді.
+      if (etagMatches(req.headers['if-none-match'], entry.etag)) {
+        delete headers['Content-Type'];
+        res.writeHead(304, headers);
+        return res.end();
+      }
+      const enc = entry.compressible ? pickEncoding(req.headers['accept-encoding']) : null;
+      const body = enc ? await statics.encoded(entry, enc) : entry.body;
+      if (enc) headers['Content-Encoding'] = enc;
+      headers['Content-Length'] = body.length;
+      res.writeHead(200, headers);
+      res.end(req.method === 'HEAD' ? undefined : body);
     } catch (err) {
       if (!res.headersSent) json(res,500,{error:'Сервер қатесі. Қайта байқап көріңіз.',code:'SERVER_ERROR'});
       else res.end();
@@ -243,7 +313,7 @@ if (require.main === module) {
   if (process.env.DB_NAME === undefined) process.env.DB_NAME = 'ustazmind';
   const port = numEnv(process.env.PORT,3000,1,65535);
   const server = createServer();
-  const host = /^(0\.0\.0\.0|::|127\.0\.0\.1|localhost)$/.test(process.env.HOST || '') ? process.env.HOST : '127.0.0.1';
+  const host = listenHost();
   server.listen(port,host,() => {
     console.log(`\nUstazMind + Gemini іске қосылды: http://localhost:${port}`);
     if (!isValidKey(String(process.env.GEMINI_API_KEY || '').trim())) console.log('НАЗАР: .env файлына GEMINI_API_KEY енгізілмеген.');
@@ -252,4 +322,4 @@ if (require.main === module) {
     console.log('Тоқтату: Ctrl+C\n');
   });
 }
-module.exports = {createServer,loadEnv,cleanMessages,extractDocxText};
+module.exports = {createServer,loadEnv,listenHost,cleanMessages,extractDocxText};

@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {exec} = require('node:child_process');
-const {createServer,loadEnv} = require('./server');
+const {createServer,loadEnv,listenHost} = require('./server');
 
 const root = __dirname;
 const bank = path.join(root,'questions.js');
@@ -17,8 +17,8 @@ loadEnv();
 if (process.env.DB_NAME === undefined) process.env.DB_NAME = 'ustazmind';
 const requested = Number(process.env.PORT);
 const initial = Number.isInteger(requested) && requested>=1024 && requested<=65000 ? requested : 3000;
-// Компьютерде тек 127.0.0.1 тыңдалады. Бұлттағы хостингте (Render т.б.) .env/баптауда HOST=0.0.0.0 болады.
-const host = /^(0\.0\.0\.0|::|127\.0\.0\.1|localhost)$/.test(process.env.HOST || '') ? process.env.HOST : '127.0.0.1';
+// Компьютерде тек 127.0.0.1 тыңдалады. Хостингте мекенжайды alwaysdata (IP) немесе Render (HOST=0.0.0.0) береді.
+const host = listenHost();
 const local = host === '127.0.0.1' || host === 'localhost';
 const server = createServer();
 let attempt = 0;

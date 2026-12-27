@@ -6,7 +6,9 @@ const scrypt = promisify(crypto.scrypt);
 
 const SUBJECTS = Object.freeze(['math','phys','chem','inf','kazlang','kazlit','ruslang','ruslit','eng','hist','whist','geo','bio','prim','pe','music','crafts','law','self','ped',
   // ПББ-ның басқа топтарының блоктары (script.js → BLOCK_SUBJ)
-  'ppn','preschool','surdo','tiflo','logop','olig','zan','metod']);
+  'ppn','preschool','surdo','tiflo','logop','olig','zan','metod',
+  // ТжКБ-ның 230 мамандығы (tvet.js → script.js TVET_KEYS), кілті 'tv' + код
+  ...require('../tvet.js').list.map(([code]) => 'tv' + code)]);
 const CATEGORIES = Object.freeze(['Педагог','Педагог-модератор','Педагог-сарапшы','Педагог-зерттеуші','Педагог-шебер']);
 const SCRYPT = Object.freeze({N: 16384, r: 8, p: 1, keylen: 64});
 const EMAIL_RE = /^[^\s@"'<>(),;:\\[\]]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,24}$/;

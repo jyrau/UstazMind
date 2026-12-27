@@ -54,7 +54,8 @@ test('блоктар мен пәндер серверде де, сайтта д�
  const {SUBJECTS}=require('../backend/security');
  const src=fs.readFileSync(path.join(ROOT,'script.js'),'utf8');
  const lines=src.match(/^const SUBJ=([^\n]+)$/m)[1]+src.match(/^const BLOCK_SUBJ=([^\n]+)$/m)[1];
- for(const [k] of BLOCKS){assert.ok(SUBJECTS.includes(k),k);assert.match(lines,new RegExp(`\\b${k}:\\[ico\\(`),k)}
+ // ТжКБ мамандықтарының (tv+код) атауы tvet.js-те, сондықтан тек серверде тіркелгені тексеріледі.
+ for(const [k] of BLOCKS){assert.ok(SUBJECTS.includes(k),k);if(!k.startsWith('tv'))assert.match(lines,new RegExp(`\\b${k}:\\[ico\\(`),k)}
  const bases=BLOCKS.map(b=>b[1]).sort((a,b)=>a-b);
  assert.ok(bases[0]>=2000);
  bases.forEach((b,i)=>{if(i)assert.ok(b-bases[i-1]>=SLOT)});

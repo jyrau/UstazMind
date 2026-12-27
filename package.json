@@ -7,6 +7,7 @@
     "start": "node launcher.js",
     "test": "node --test",
     "questions": "node tools/build-questions.js",
+    "check": "node tools/check-server.js",
     "test:db": "node -e \"process.env.TEST_MYSQL='1';require('child_process').execFileSync(process.execPath,['--test','test/accounts.test.js'],{stdio:'inherit'})\""
   },
   "dependencies": {
